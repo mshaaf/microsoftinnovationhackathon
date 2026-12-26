@@ -5,6 +5,12 @@ on:
   push:
     branches: [main]
 
+# This workflow only verifies a checkout. New commits supersede older checks
+# on the same PR merge ref or main, without interrupting other PRs.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

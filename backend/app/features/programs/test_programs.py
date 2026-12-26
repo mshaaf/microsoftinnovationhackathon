@@ -1,4 +1,5 @@
 import json
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -6,6 +7,7 @@ import yaml
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator, FormatChecker
 
+from app.core.clock import use_today
 from app.features.programs.service import build_program_cards
 from app.main import create_app
 
@@ -30,15 +32,17 @@ def _program_scenarios():
 
 @pytest.mark.parametrize(("scenario", "expected_tiers"), _program_scenarios())
 def test_program_cards_match_scenario_and_response_contract(scenario, expected_tiers):
-    response = TestClient(create_app()).post(
-        "/api/programs",
-        json={
-            "disaster_number": 4936,
-            "county_fips": "15001",
-            "lang": scenario["lang"],
-            "answers": scenario["answers"],
-        },
-    )
+    # S07 describes an open registration window on the fixture date.
+    with use_today(date(2026, 9, 23)):
+        response = TestClient(create_app()).post(
+            "/api/programs",
+            json={
+                "disaster_number": 4936,
+                "county_fips": "15001",
+                "lang": scenario["lang"],
+                "answers": scenario["answers"],
+            },
+        )
 
     assert response.status_code == 200
     payload = response.json()

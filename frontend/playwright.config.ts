@@ -20,7 +20,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `cd .. && APP_MODE=mock API_PORT=${apiPort} WEB_PORT=${webPort} bash scripts/dev.sh`,
+    command: `cd .. && APP_MODE=mock API_PORT=${apiPort} WEB_PORT=${webPort} bash scripts/dev.sh --smoke`,
     url: baseURL,
     reuseExistingServer: false,
     timeout: 120_000,

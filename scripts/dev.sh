@@ -9,7 +9,11 @@ WEB_PORT="${WEB_PORT:-5173}"
 (
   cd "$ROOT/backend"
   export APP_MODE
-  exec uv run uvicorn app.main:app --host 0.0.0.0 --port "$API_PORT"
+  target=app.main:app
+  if [[ "$APP_MODE" == mock && "${1:-}" == --smoke ]]; then
+    target=tests.smoke_app:app
+  fi
+  exec uv run uvicorn "$target" --host 0.0.0.0 --port "$API_PORT"
 ) &
 api_pid=$!
 
